@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ClinicAppointments.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d3c4799a76e93bfddcf781afc9e8ffc12ecefe9c")]
 [assembly: System.Reflection.AssemblyProductAttribute("ClinicAppointments.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ClinicAppointments.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

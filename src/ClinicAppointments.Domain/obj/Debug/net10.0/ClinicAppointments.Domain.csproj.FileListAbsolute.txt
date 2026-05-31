@@ -5,6 +5,7 @@ C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\De
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.AssemblyInfoInputs.cache
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.AssemblyInfo.cs
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.sourcelink.json
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.dll
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\refint\ClinicAppointments.Domain.dll
 C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Domain\obj\Debug\net10.0\ClinicAppointments.Domain.pdb
