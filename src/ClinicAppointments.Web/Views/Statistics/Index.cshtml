@@ -1,0 +1,114 @@
+@model ClinicAppointments.Application.DTOs.Statistics.StatisticsDto
+@{
+    ViewData["Title"] = "Статистика";
+}
+
+<h4 class="fw-semibold mb-4"><i class="bi bi-bar-chart-fill me-2 text-warning"></i>Статистика клиники</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-primary mb-2" style="font-size:2rem;"><i class="bi bi-people-fill"></i></div>
+            <h2 class="fw-bold">@Model.ActiveDoctors</h2>
+            <p class="text-muted mb-0 small">Активных врачей</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-success mb-2" style="font-size:2rem;"><i class="bi bi-clipboard2-check"></i></div>
+            <h2 class="fw-bold">@Model.TotalAppointments</h2>
+            <p class="text-muted mb-0 small">Всего записей</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-info mb-2" style="font-size:2rem;"><i class="bi bi-calendar-day"></i></div>
+            <h2 class="fw-bold">@Model.TodayCount</h2>
+            <p class="text-muted mb-0 small">Записей на сегодня</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="text-warning mb-2" style="font-size:2rem;"><i class="bi bi-person-heart"></i></div>
+            <h2 class="fw-bold">@Model.TotalPatients</h2>
+            <p class="text-muted mb-0 small">Уникальных пациентов</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-3 px-3">
+                <h6 class="fw-semibold mb-0">Записи по статусам</h6>
+            </div>
+            <div class="card-body p-3">
+                @foreach (var s in Model.ByStatus)
+                {
+                    var label = s.Status switch
+                    {
+                        "Booked"    => "Забронировано",
+                        "Completed" => "Завершено",
+                        "Cancelled" => "Отменено",
+                        "NoShow"    => "Не явился",
+                        _           => s.Status
+                    };
+                    var cls = s.Status switch
+                    {
+                        "Booked"    => "primary",
+                        "Completed" => "success",
+                        "Cancelled" => "secondary",
+                        "NoShow"    => "warning",
+                        _           => "dark"
+                    };
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-@cls">@label</span>
+                        <span class="fw-bold">@s.Count</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-3 px-3">
+                <h6 class="fw-semibold mb-0">Самые загруженные врачи</h6>
+            </div>
+            <div class="card-body p-3">
+                @if (!Model.BusiestDoctors.Any())
+                {
+                    <p class="text-muted small">Нет данных</p>
+                }
+                @foreach (var d in Model.BusiestDoctors)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">@d.DoctorName</span>
+                        <span class="badge bg-primary rounded-pill">@d.AppointmentsCount</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-3 px-3">
+                <h6 class="fw-semibold mb-0">Записи по специальностям</h6>
+            </div>
+            <div class="card-body p-3">
+                @if (!Model.BySpecialty.Any())
+                {
+                    <p class="text-muted small">Нет данных</p>
+                }
+                @foreach (var sp in Model.BySpecialty)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">@sp.SpecialtyName</span>
+                        <span class="badge bg-success rounded-pill">@sp.PatientsCount</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet run *)",
+      "Bash(Start-Sleep -Seconds 5)",
+      "Bash(Get-Content \"C:\\\\Users\\\\user\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-user-Desktop------------\\\\6b815461-eead-4059-a4e1-f9aa4248524f\\\\tasks\\\\b7jrqu5pl.output\")",
+      "Bash(taskkill /F /PID 13628)",
+      "PowerShell(Stop-Process *)"
+    ]
+  }
+}

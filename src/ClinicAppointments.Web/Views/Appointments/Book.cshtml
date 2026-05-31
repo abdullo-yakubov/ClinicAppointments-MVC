@@ -1,0 +1,94 @@
+@model ClinicAppointments.Web.ViewModels.BookViewModel
+@{
+    ViewData["Title"] = "Записаться на приём";
+    var doctorId = ViewContext.RouteData.Values["doctorId"]
+                   ?? Context.Request.Query["doctorId"].ToString();
+}
+
+<div class="mb-3">
+    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>К списку врачей
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:80px;height:80px;font-size:2rem;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <h6 class="fw-bold">@Model.Doctor.FullName</h6>
+                <p class="text-muted small">@Model.Doctor.SpecialtyName</p>
+                @if (!string.IsNullOrEmpty(Model.Doctor.RoomNumber))
+                {
+                    <p class="text-muted small"><i class="bi bi-door-open me-1"></i>Кабинет @Model.Doctor.RoomNumber</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-semibold mb-0">Выбор времени приёма</h5>
+            </div>
+            <div class="card-body p-4">
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                @if (!Model.Slots.Any())
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-calendar-x" style="font-size: 2rem;"></i>
+                        <p class="mt-2">Нет доступных слотов для записи</p>
+                        <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                            Выбрать другого врача
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="Book" asp-route-doctorId="@doctorId" method="post">
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Доступное время</label>
+                            <div class="row g-2">
+                                @foreach (var slot in Model.Slots)
+                                {
+                                    var slotLabel = $"{slot.StartUtc.ToLocalTime():dd.MM.yyyy HH:mm} — {slot.EndUtc.ToLocalTime():HH:mm}";
+                                    <div class="col-auto">
+                                        <input type="radio" class="btn-check" name="SlotId"
+                                               id="slot_@slot.Id" value="@slot.Id"
+                                               @(Model.SlotId == slot.Id ? "checked" : "") required />
+                                        <label class="btn btn-outline-primary btn-sm" for="slot_@slot.Id">
+                                            @slotLabel
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                            <span asp-validation-for="SlotId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ReasonForVisit" class="form-label fw-medium"></label>
+                            <textarea asp-for="ReasonForVisit" class="form-control" rows="3"
+                                      placeholder="Опишите причину обращения (необязательно)..."></textarea>
+                            <span asp-validation-for="ReasonForVisit" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-calendar-check me-2"></i>Записаться
+                            </button>
+                            <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

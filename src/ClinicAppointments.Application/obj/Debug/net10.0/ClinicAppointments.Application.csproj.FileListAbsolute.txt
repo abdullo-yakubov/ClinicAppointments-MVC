@@ -1,0 +1,15 @@
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\bin\Debug\net10.0\ClinicAppointments.Application.deps.json
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\bin\Debug\net10.0\ClinicAppointments.Application.dll
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\bin\Debug\net10.0\ClinicAppointments.Application.pdb
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\bin\Debug\net10.0\ClinicAppointments.Domain.dll
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\bin\Debug\net10.0\ClinicAppointments.Domain.pdb
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.csproj.AssemblyReference.cache
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.AssemblyInfo.cs
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAp.80FA80F8.Up2Date
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.dll
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\refint\ClinicAppointments.Application.dll
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ClinicAppointments.Application.pdb
+C:\Users\user\Desktop\Новая папка\src\ClinicAppointments.Application\obj\Debug\net10.0\ref\ClinicAppointments.Application.dll
