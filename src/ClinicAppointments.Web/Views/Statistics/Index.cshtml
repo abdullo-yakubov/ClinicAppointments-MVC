@@ -3,67 +3,88 @@
     ViewData["Title"] = "Статистика";
 }
 
-<h4 class="fw-semibold mb-4"><i class="bi bi-bar-chart-fill me-2 text-warning"></i>Статистика клиники</h4>
+<div class="page-hd">
+    <div class="page-hd-left">
+        <h1 style="display:flex;align-items:center;gap:10px;">
+            <span style="width:40px;height:40px;background:var(--warning-light);border-radius:10px;
+                         display:flex;align-items:center;justify-content:center;color:var(--warning);font-size:1.1rem;">
+                <i class="bi bi-bar-chart-fill"></i>
+            </span>
+            Статистика клиники
+        </h1>
+        <p class="subtitle">Сводные данные по работе клиники</p>
+    </div>
+</div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-            <div class="text-primary mb-2" style="font-size:2rem;"><i class="bi bi-people-fill"></i></div>
-            <h2 class="fw-bold">@Model.ActiveDoctors</h2>
-            <p class="text-muted mb-0 small">Активных врачей</p>
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:var(--primary-subtle);color:var(--primary);">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-value">@Model.ActiveDoctors</div>
+            <div class="stat-label">Активных врачей</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-            <div class="text-success mb-2" style="font-size:2rem;"><i class="bi bi-clipboard2-check"></i></div>
-            <h2 class="fw-bold">@Model.TotalAppointments</h2>
-            <p class="text-muted mb-0 small">Всего записей</p>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:var(--success-light);color:var(--success);">
+                <i class="bi bi-clipboard2-check-fill"></i>
+            </div>
+            <div class="stat-value">@Model.TotalAppointments</div>
+            <div class="stat-label">Всего записей</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-            <div class="text-info mb-2" style="font-size:2rem;"><i class="bi bi-calendar-day"></i></div>
-            <h2 class="fw-bold">@Model.TodayCount</h2>
-            <p class="text-muted mb-0 small">Записей на сегодня</p>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:var(--teal-light);color:var(--teal);">
+                <i class="bi bi-calendar-day-fill"></i>
+            </div>
+            <div class="stat-value">@Model.TodayCount</div>
+            <div class="stat-label">Записей на сегодня</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-            <div class="text-warning mb-2" style="font-size:2rem;"><i class="bi bi-person-heart"></i></div>
-            <h2 class="fw-bold">@Model.TotalPatients</h2>
-            <p class="text-muted mb-0 small">Уникальных пациентов</p>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:var(--warning-light);color:var(--warning);">
+                <i class="bi bi-person-heart-fill"></i>
+            </div>
+            <div class="stat-value">@Model.TotalPatients</div>
+            <div class="stat-label">Уникальных пациентов</div>
         </div>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-0 pt-3 px-3">
-                <h6 class="fw-semibold mb-0">Записи по статусам</h6>
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="fw-bold" style="font-size:.9rem;">Записи по статусам</span>
             </div>
-            <div class="card-body p-3">
+            <div class="card-body p-4">
+                @{
+                    int total = Model.ByStatus.Sum(s => s.Count);
+                }
                 @foreach (var s in Model.ByStatus)
                 {
-                    var label = s.Status switch
+                    var (cls, label) = s.Status switch
                     {
-                        "Booked"    => "Забронировано",
-                        "Completed" => "Завершено",
-                        "Cancelled" => "Отменено",
-                        "NoShow"    => "Не явился",
-                        _           => s.Status
+                        "Booked"    => ("bg-primary",   "Забронировано"),
+                        "Completed" => ("bg-success",   "Завершено"),
+                        "Cancelled" => ("bg-secondary", "Отменено"),
+                        "NoShow"    => ("bg-warning",   "Не явился"),
+                        _           => ("bg-secondary", s.Status)
                     };
-                    var cls = s.Status switch
-                    {
-                        "Booked"    => "primary",
-                        "Completed" => "success",
-                        "Cancelled" => "secondary",
-                        "NoShow"    => "warning",
-                        _           => "dark"
-                    };
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge bg-@cls">@label</span>
-                        <span class="fw-bold">@s.Count</span>
+                    var pct = total > 0 ? (int)Math.Round(s.Count * 100.0 / total) : 0;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge @cls">@label</span>
+                            <span class="fw-bold" style="font-size:.9rem;">@s.Count</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar @(s.Status == "Completed" ? "green" : "")"
+                                 style="width:@pct%"></div>
+                        </div>
                     </div>
                 }
             </div>
@@ -71,20 +92,36 @@
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-0 pt-3 px-3">
-                <h6 class="fw-semibold mb-0">Самые загруженные врачи</h6>
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="fw-bold" style="font-size:.9rem;">Самые загруженные врачи</span>
             </div>
-            <div class="card-body p-3">
+            <div class="card-body p-4">
                 @if (!Model.BusiestDoctors.Any())
                 {
-                    <p class="text-muted small">Нет данных</p>
+                    <p class="text-muted" style="font-size:.875rem;">Нет данных</p>
                 }
-                @foreach (var d in Model.BusiestDoctors)
+                @{
+                    var maxAppts = Model.BusiestDoctors.FirstOrDefault()?.AppointmentsCount ?? 1;
+                }
+                @foreach (var (d, i) in Model.BusiestDoctors.Select((d, i) => (d, i)))
                 {
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small">@d.DoctorName</span>
-                        <span class="badge bg-primary rounded-pill">@d.AppointmentsCount</span>
+                    var pct = maxAppts > 0 ? (int)Math.Round(d.AppointmentsCount * 100.0 / maxAppts) : 0;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:22px;height:22px;border-radius:50%;background:var(--primary-subtle);
+                                            color:var(--primary);font-size:.7rem;font-weight:700;
+                                            display:flex;align-items:center;justify-content:center;">
+                                    @(i + 1)
+                                </div>
+                                <span style="font-size:.85rem;font-weight:500;">@d.DoctorName</span>
+                            </div>
+                            <span class="badge bg-primary">@d.AppointmentsCount</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width:@pct%"></div>
+                        </div>
                     </div>
                 }
             </div>
@@ -92,20 +129,29 @@
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-0 pt-3 px-3">
-                <h6 class="fw-semibold mb-0">Записи по специальностям</h6>
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="fw-bold" style="font-size:.9rem;">Записи по специальностям</span>
             </div>
-            <div class="card-body p-3">
+            <div class="card-body p-4">
                 @if (!Model.BySpecialty.Any())
                 {
-                    <p class="text-muted small">Нет данных</p>
+                    <p class="text-muted" style="font-size:.875rem;">Нет данных</p>
+                }
+                @{
+                    var maxSpec = Model.BySpecialty.FirstOrDefault()?.PatientsCount ?? 1;
                 }
                 @foreach (var sp in Model.BySpecialty)
                 {
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small">@sp.SpecialtyName</span>
-                        <span class="badge bg-success rounded-pill">@sp.PatientsCount</span>
+                    var pct = maxSpec > 0 ? (int)Math.Round(sp.PatientsCount * 100.0 / maxSpec) : 0;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span style="font-size:.85rem;font-weight:500;">@sp.SpecialtyName</span>
+                            <span class="badge bg-success">@sp.PatientsCount</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar green" style="width:@pct%"></div>
+                        </div>
                     </div>
                 }
             </div>

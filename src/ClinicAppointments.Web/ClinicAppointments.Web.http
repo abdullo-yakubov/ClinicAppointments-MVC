@@ -1,6 +1,37 @@
 @ClinicAppointments.Web_HostAddress = http://localhost:5186
 
-GET {{ClinicAppointments.Web_HostAddress}}/weatherforecast/
-Accept: application/json
+### Главная страница
+GET {{ClinicAppointments.Web_HostAddress}}/
+Accept: text/html
+
+###
+
+### Врачи
+GET {{ClinicAppointments.Web_HostAddress}}/Doctors
+Accept: text/html
+
+###
+
+### Специальности
+GET {{ClinicAppointments.Web_HostAddress}}/Specialties
+Accept: text/html
+
+###
+
+### Все записи
+GET {{ClinicAppointments.Web_HostAddress}}/Appointments/All
+Accept: text/html
+
+###
+
+### Мои записи
+GET {{ClinicAppointments.Web_HostAddress}}/Appointments/My
+Accept: text/html
+
+###
+
+### Статистика
+GET {{ClinicAppointments.Web_HostAddress}}/Statistics
+Accept: text/html
 
 ###

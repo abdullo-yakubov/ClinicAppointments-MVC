@@ -1,118 +1,134 @@
 @{
     ViewData["Title"] = "Главная";
-    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
-    var name = User.Identity?.Name ?? "";
 }
 
-<div class="row g-4">
-    <div class="col-12">
-        <div class="p-4 rounded-3 text-white bg-primary">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-heart-pulse-fill me-3" style="font-size: 2.5rem;"></i>
-                <div>
-                    <h4 class="mb-1">Добро пожаловать, @name!</h4>
-                    <p class="mb-0 opacity-75">
-                        @(role == "Admin" ? "Администратор системы"
-                          : role == "Doctor" ? "Врач"
-                          : "Пациент")
+<div class="hero">
+    <div class="position-relative" style="z-index:1;">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div style="width:56px;height:56px;background:rgba(255,255,255,.2);border-radius:14px;
+                        display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            <span class="badge" style="background:rgba(255,255,255,.2);color:white;font-size:.8rem;padding:5px 12px;border-radius:20px;">
+                Онлайн-запись 24/7
+            </span>
+        </div>
+        <h1 class="hero-title">Запись к врачу —<br>быстро и удобно</h1>
+        <p class="hero-subtitle">Выберите специалиста, удобное время и приходите на приём.<br>
+            Без очередей, без звонков.</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a asp-controller="Doctors" asp-action="Index" class="btn btn-lg"
+               style="background:white;color:var(--primary);font-weight:700;border:none;box-shadow:0 4px 16px rgba(0,0,0,.15);">
+                <i class="bi bi-search"></i>Найти врача
+            </a>
+            @if (!User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-lg"
+                   style="background:rgba(255,255,255,.15);color:white;border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(4px);">
+                    <i class="bi bi-person-plus"></i>Регистрация
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <a asp-controller="Doctors" asp-action="Index" class="text-decoration-none">
+            <div class="feature-card card-lift">
+                <div class="feature-icon blue"><i class="bi bi-calendar-plus-fill"></i></div>
+                <h5 class="fw-bold mb-2" style="color:var(--gray-900);">Записаться на приём</h5>
+                <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.6;">
+                    Выберите врача, специальность и удобный временной слот для визита.
+                </p>
+            </div>
+        </a>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="col-md-4">
+            <a asp-controller="Appointments" asp-action="My" class="text-decoration-none">
+                <div class="feature-card card-lift">
+                    <div class="feature-icon green"><i class="bi bi-calendar2-check-fill"></i></div>
+                    <h5 class="fw-bold mb-2" style="color:var(--gray-900);">Мои записи</h5>
+                    <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.6;">
+                        Просматривайте историю и предстоящие приёмы, отменяйте при необходимости.
                     </p>
+                </div>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-4">
+            <a asp-controller="Account" asp-action="Login" class="text-decoration-none">
+                <div class="feature-card card-lift">
+                    <div class="feature-icon green"><i class="bi bi-box-arrow-in-right"></i></div>
+                    <h5 class="fw-bold mb-2" style="color:var(--gray-900);">Личный кабинет</h5>
+                    <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.6;">
+                        Войдите или зарегистрируйтесь, чтобы управлять своими записями.
+                    </p>
+                </div>
+            </a>
+        </div>
+    }
+    <div class="col-md-4">
+        <a asp-controller="Doctors" asp-action="Index" class="text-decoration-none">
+            <div class="feature-card card-lift">
+                <div class="feature-icon teal"><i class="bi bi-people-fill"></i></div>
+                <h5 class="fw-bold mb-2" style="color:var(--gray-900);">Наши врачи</h5>
+                <p class="text-muted mb-0" style="font-size:.9rem;line-height:1.6;">
+                    Команда опытных специалистов в 6 направлениях медицины.
+                </p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check-fill" style="color:var(--primary);"></i>
+                <span class="fw-bold" style="font-size:.95rem;">Почему выбирают нас</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach (var item in new[] {
+                        ("bi-clock-history", "Онлайн 24/7", "Записывайтесь в любое удобное время, даже ночью"),
+                        ("bi-shield-lock-fill", "Безопасно", "Ваши данные защищены и конфиденциальны"),
+                        ("bi-person-check-fill", "Проверенные врачи", "Все специалисты прошли строгий отбор"),
+                        ("bi-geo-alt-fill", "Удобное расположение", "Клиника в центре города, удобный доступ")
+                    })
+                    {
+                        <div class="col-sm-6">
+                            <div class="d-flex gap-3 align-items-start">
+                                <div style="width:40px;height:40px;background:var(--primary-subtle);border-radius:10px;
+                                            display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--primary);">
+                                    <i class="bi @item.Item1"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold" style="font-size:.9rem;">@item.Item2</div>
+                                    <div class="text-muted" style="font-size:.825rem;">@item.Item3</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
-
-    @if (role == "Patient")
-    {
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-calendar-plus text-primary" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Записаться на приём</h6>
-                    <p class="text-muted small">Выберите врача и удобное время</p>
-                    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-primary btn-sm">Перейти</a>
-                </div>
+    <div class="col-lg-4">
+        <div class="card h-100" style="background:linear-gradient(135deg,var(--primary-subtle),var(--teal-light));">
+            <div class="card-body d-flex flex-column justify-content-center text-center p-4">
+                <i class="bi bi-telephone-fill" style="font-size:2.5rem;color:var(--primary);margin-bottom:16px;"></i>
+                <h5 class="fw-bold mb-2">Нужна помощь?</h5>
+                <p class="text-muted mb-3" style="font-size:.875rem;">
+                    Наши операторы готовы ответить на все вопросы
+                </p>
+                <div class="fw-bold" style="font-size:1.1rem;color:var(--primary);">+7 (800) 000-00-00</div>
+                <div class="text-muted" style="font-size:.8rem;margin-top:4px;">Бесплатно, пн–пт 8:00–20:00</div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-list-check text-success" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Мои записи</h6>
-                    <p class="text-muted small">История и предстоящие приёмы</p>
-                    <a asp-controller="Appointments" asp-action="My" class="btn btn-outline-success btn-sm">Перейти</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-people text-info" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Наши врачи</h6>
-                    <p class="text-muted small">Специалисты клиники</p>
-                    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-info btn-sm">Перейти</a>
-                </div>
-            </div>
-        </div>
-    }
-    else if (role == "Doctor")
-    {
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-calendar-week text-primary" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Мои приёмы</h6>
-                    <p class="text-muted small">Расписание на сегодня и ближайшие дни</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-people text-info" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Врачи клиники</h6>
-                    <p class="text-muted small">Коллеги по клинике</p>
-                    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-info btn-sm">Смотреть</a>
-                </div>
-            </div>
-        </div>
-    }
-    else if (role == "Admin")
-    {
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Врачи</h6>
-                    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-primary btn-sm mt-2">Управление</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-tags text-success" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Специальности</h6>
-                    <a asp-controller="Specialties" asp-action="Index" class="btn btn-outline-success btn-sm mt-2">Управление</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-clipboard2-pulse text-info" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Все записи</h6>
-                    <a asp-controller="Appointments" asp-action="All" class="btn btn-outline-info btn-sm mt-2">Просмотр</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center p-4">
-                    <i class="bi bi-bar-chart-fill text-warning" style="font-size: 2rem;"></i>
-                    <h6 class="mt-3 fw-semibold">Статистика</h6>
-                    <a asp-controller="Statistics" asp-action="Index" class="btn btn-outline-warning btn-sm mt-2">Просмотр</a>
-                </div>
-            </div>
-        </div>
-    }
+    </div>
 </div>

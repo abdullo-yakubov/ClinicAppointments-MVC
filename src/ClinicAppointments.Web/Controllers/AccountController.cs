@@ -27,13 +27,17 @@ public sealed class AccountController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel vm, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         if (!ModelState.IsValid) return View(vm);
 
         try
         {
             var result = await _authService.LoginAsync(new LoginDto(vm.Email, vm.Password));
             await SignInWithCookieAsync(result, vm.RememberMe);
-            return RedirectToLocal(returnUrl);
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+            return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
         {
@@ -57,9 +61,9 @@ public sealed class AccountController : Controller
 
         try
         {
-            var result = await _authService.RegisterAsync(
-                new RegisterDto(vm.Email, vm.Password, vm.FullName, vm.Phone));
+            var result = await _authService.RegisterAsync(new RegisterDto(vm.Email, vm.Password, vm.FullName, vm.Phone));
             await SignInWithCookieAsync(result, false);
+            TempData["ToastSuccess"] = $"Добро пожаловать, {result.FullName}!";
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex)
@@ -76,38 +80,41 @@ public sealed class AccountController : Controller
         return RedirectToAction("Login");
     }
 
-    private async Task SignInWithCookieAsync(AuthResultDto result, bool isPersistent)
+    [HttpGet]
+    public IActionResult AccessDenied() => View();
+
+    private async Task SignInWithCookieAsync(AuthResultDto result, bool rememberMe)
     {
         var handler = new JwtSecurityTokenHandler();
-        var jwtToken = handler.ReadJwtToken(result.Token);
+        var jwt = handler.ReadJwtToken(result.Token);
 
-        // Map JWT short claim names back to CLR claim type URIs
-        var inboundMap = JwtSecurityTokenHandler.DefaultInboundClaimTypeMap;
-        var claims = jwtToken.Claims
-            .Select(c => inboundMap.TryGetValue(c.Type, out var mapped)
-                ? new Claim(mapped, c.Value)
-                : new Claim(c.Type, c.Value))
-            .ToList();
+        var userId = jwt.Claims.FirstOrDefault(c =>
+            c.Type == ClaimTypes.NameIdentifier || c.Type == JwtRegisteredClaimNames.Sub)?.Value ?? "";
 
-        claims.Add(new Claim(ClaimTypes.Name, result.FullName));
+        var email = jwt.Claims.FirstOrDefault(c =>
+            c.Type == ClaimTypes.Email || c.Type == JwtRegisteredClaimNames.Email)?.Value ?? result.Token;
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, userId),
+            new(ClaimTypes.Name, result.FullName),
+            new(ClaimTypes.Email, email),
+            new(ClaimTypes.Role, result.Role)
+        };
+
+        var doctorId = jwt.Claims.FirstOrDefault(c => c.Type == "doctorId")?.Value;
+        if (doctorId is not null)
+            claims.Add(new Claim("doctorId", doctorId));
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
 
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            principal,
-            new AuthenticationProperties
-            {
-                IsPersistent = isPersistent,
-                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
-            });
-    }
+        var props = new AuthenticationProperties
+        {
+            IsPersistent = rememberMe,
+            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(rememberMe ? 14 : 1)
+        };
 
-    private IActionResult RedirectToLocal(string? returnUrl)
-    {
-        if (Url.IsLocalUrl(returnUrl))
-            return Redirect(returnUrl);
-        return RedirectToAction("Index", "Home");
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, props);
     }
 }

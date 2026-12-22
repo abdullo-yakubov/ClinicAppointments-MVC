@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using ClinicAppointments.Application.DTOs.Doctor;
 using ClinicAppointments.Application.Services;
 using ClinicAppointments.Web.ViewModels;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ClinicAppointments.Web.Controllers;
 
-[Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)]
 public sealed class DoctorsController : Controller
 {
     private readonly DoctorService _doctorService;

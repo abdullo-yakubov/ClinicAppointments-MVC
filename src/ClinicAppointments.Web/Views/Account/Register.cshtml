@@ -1,89 +1,119 @@
 @model RegisterViewModel
 @{
     ViewData["Title"] = "Регистрация";
-    Layout = "_Layout";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm border-0 mt-4">
-            <div class="card-body p-4">
-                <div class="text-center mb-4">
-                    <i class="bi bi-person-plus-fill text-primary" style="font-size: 3rem;"></i>
-                    <h4 class="mt-2 fw-semibold">Создать аккаунт</h4>
-                    <p class="text-muted small">Заполните данные для регистрации</p>
+<div class="auth-page">
+    <div class="auth-card" style="max-width:480px;">
+        <a class="auth-brand" asp-controller="Home" asp-action="Index">
+            <span class="auth-brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+            <span class="auth-brand-text">МедКлиника</span>
+        </a>
+
+        <h1 class="auth-title">Создайте аккаунт</h1>
+        <p class="auth-subtitle">Заполните данные для регистрации</p>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger mb-4">
+                <i class="bi bi-exclamation-triangle-fill" style="flex-shrink:0;"></i>
+                <div>
+                    @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <div>@e.ErrorMessage</div>
+                    }
                 </div>
-
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="bi bi-exclamation-triangle me-2"></i>
-                        @Html.ValidationSummary(true, "", new { @class = "mb-0" })
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                }
-
-                <form asp-action="Register" method="post">
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label fw-medium"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-person"></i></span>
-                            <input asp-for="FullName" class="form-control" placeholder="Иванов Иван Иванович" autocomplete="name" />
-                        </div>
-                        <span asp-validation-for="FullName" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label fw-medium"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                            <input asp-for="Email" class="form-control" placeholder="example@mail.ru" autocomplete="email" />
-                        </div>
-                        <span asp-validation-for="Email" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Phone" class="form-label fw-medium"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
-                            <input asp-for="Phone" class="form-control" placeholder="+7 (999) 000-00-00" autocomplete="tel" />
-                        </div>
-                        <span asp-validation-for="Phone" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label fw-medium"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                            <input asp-for="Password" class="form-control" placeholder="Минимум 6 символов" autocomplete="new-password" />
-                        </div>
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="ConfirmPassword" class="form-label fw-medium"></label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Повторите пароль" autocomplete="new-password" />
-                        </div>
-                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 fw-medium">
-                        <i class="bi bi-check-circle me-2"></i>Зарегистрироваться
-                    </button>
-                </form>
-
-                <hr class="my-3" />
-                <p class="text-center mb-0 small">
-                    Уже есть аккаунт?
-                    <a asp-controller="Account" asp-action="Login" class="text-decoration-none fw-medium">Войти</a>
-                </p>
             </div>
-        </div>
+        }
+
+        <form asp-action="Register" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input asp-for="FullName" class="form-control" placeholder="Иванов Иван Иванович"
+                           autocomplete="name" />
+                </div>
+                <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control" type="email" placeholder="you@example.com"
+                           autocomplete="email" />
+                </div>
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                    <input asp-for="Phone" class="form-control" type="tel" placeholder="+7 (999) 000-00-00"
+                           autocomplete="tel" />
+                </div>
+                <span asp-validation-for="Phone" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" class="form-control" type="password"
+                           id="pass-input" placeholder="Минимум 6 символов" autocomplete="new-password" />
+                    <button class="input-group-text pass-toggle border-start-0" type="button" id="pass-btn"
+                            style="cursor:pointer;border-radius:0 var(--r-sm) var(--r-sm) 0 !important;">
+                        <i class="bi bi-eye" id="pass-icon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input asp-for="ConfirmPassword" class="form-control" type="password"
+                           id="pass2-input" placeholder="Повторите пароль" autocomplete="new-password" />
+                    <button class="input-group-text pass-toggle border-start-0" type="button" id="pass2-btn"
+                            style="cursor:pointer;border-radius:0 var(--r-sm) var(--r-sm) 0 !important;">
+                        <i class="bi bi-eye" id="pass2-icon"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="invalid-feedback d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                <i class="bi bi-person-plus-fill"></i>Зарегистрироваться
+            </button>
+        </form>
+
+        <p class="auth-footer-link">
+            Уже есть аккаунт? <a asp-action="Login">Войдите</a>
+        </p>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePass(inputId, iconId) {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!inp) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+        document.getElementById('pass-btn')?.addEventListener('click', () => togglePass('pass-input', 'pass-icon'));
+        document.getElementById('pass2-btn')?.addEventListener('click', () => togglePass('pass2-input', 'pass2-icon'));
+    </script>
 }

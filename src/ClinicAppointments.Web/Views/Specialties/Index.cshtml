@@ -3,47 +3,67 @@
     ViewData["Title"] = "Специальности";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="fw-semibold mb-0"><i class="bi bi-tags-fill me-2 text-success"></i>Специальности</h4>
-    <a asp-action="Create" class="btn btn-success btn-sm">
-        <i class="bi bi-plus-lg me-1"></i>Добавить
+<div class="page-hd">
+    <div class="page-hd-left">
+        <h1 style="display:flex;align-items:center;gap:10px;">
+            <span style="width:40px;height:40px;background:var(--success-light);border-radius:10px;
+                         display:flex;align-items:center;justify-content:center;color:var(--success);font-size:1.1rem;">
+                <i class="bi bi-tags-fill"></i>
+            </span>
+            Специальности
+        </h1>
+        <p class="subtitle">Медицинские направления клиники</p>
+    </div>
+    <a asp-action="Create" class="btn btn-success align-self-start">
+        <i class="bi bi-plus-lg"></i>Добавить
     </a>
 </div>
 
 @if (TempData["Success"] is string ok)
 {
-    <div class="alert alert-success alert-dismissible fade show">
-        <i class="bi bi-check-circle me-2"></i>@ok
+    <div class="alert alert-success alert-dismissible fade show mb-4">
+        <i class="bi bi-check-circle-fill"></i><span>@ok</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 @if (TempData["Error"] is string err)
 {
-    <div class="alert alert-danger alert-dismissible fade show">
-        <i class="bi bi-exclamation-triangle me-2"></i>@err
+    <div class="alert alert-danger alert-dismissible fade show mb-4">
+        <i class="bi bi-exclamation-triangle-fill"></i><span>@err</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 }
 
-<div class="card border-0 shadow-sm">
+<div class="card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+        <table class="table">
+            <thead>
                 <tr>
                     <th>Название</th>
                     <th>Описание</th>
                     <th class="text-center">Врачей</th>
-                    <th></th>
+                    <th class="text-end" style="width:120px;">Действия</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var s in Model)
                 {
                     <tr>
-                        <td class="fw-medium">@s.Name</td>
-                        <td class="text-muted small">@(s.Description ?? "—")</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:32px;height:32px;background:var(--success-light);border-radius:8px;
+                                            display:flex;align-items:center;justify-content:center;
+                                            color:var(--success);font-size:.85rem;flex-shrink:0;">
+                                    <i class="bi bi-tag-fill"></i>
+                                </div>
+                                <span class="fw-semibold" style="font-size:.875rem;">@s.Name</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted" style="font-size:.825rem;">@(s.Description ?? "—")</span>
+                        </td>
                         <td class="text-center">
-                            <span class="badge bg-primary rounded-pill">@s.DoctorsCount</span>
+                            <span class="badge bg-primary">@s.DoctorsCount</span>
                         </td>
                         <td class="text-end">
                             <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-outline-warning btn-sm me-1">

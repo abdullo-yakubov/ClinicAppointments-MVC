@@ -4,106 +4,163 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")МедКлиника</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                <i class="bi bi-heart-pulse-fill me-2"></i>МедКлиника
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarMain">
-                <ul class="navbar-nav me-auto">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house me-1"></i>Главная
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Doctors" asp-action="Index">
-                                <i class="bi bi-people me-1"></i>Врачи
-                            </a>
-                        </li>
-                        @if (User.IsInRole("Patient"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Appointments" asp-action="My">
-                                    <i class="bi bi-list-check me-1"></i>Мои записи
-                                </a>
+
+<nav class="navbar navbar-expand-lg site-nav">
+    <div class="container" style="max-width:var(--max-w);">
+        <a class="site-brand navbar-brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+            МедКлиника
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
+                aria-controls="navMain" aria-expanded="false">
+            <i class="bi bi-list" style="font-size:1.3rem;"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav mx-auto" style="gap:2px;">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-fill"></i>Главная
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Doctors" asp-action="Index">
+                        <i class="bi bi-person-badge-fill"></i>Врачи
+                    </a>
+                </li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Appointments" asp-action="My">
+                            <i class="bi bi-calendar2-check-fill"></i>Мои записи
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Appointments" asp-action="All">
+                            <i class="bi bi-clipboard2-pulse-fill"></i>Все записи
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Specialties" asp-action="Index">
+                            <i class="bi bi-tags-fill"></i>Специальности
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Statistics" asp-action="Index">
+                            <i class="bi bi-bar-chart-fill"></i>Статистика
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            @{
+                var _isAuth = User.Identity?.IsAuthenticated == true;
+                var _userName = _isAuth ? (User.Identity?.Name ?? "Пользователь") : "";
+                var _parts = _userName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var _initials = _parts.Length >= 2
+                    ? $"{char.ToUpper(_parts[0][0])}{char.ToUpper(_parts[1][0])}"
+                    : _userName.Length > 0 ? char.ToUpper(_userName[0]).ToString() : "?";
+                var _roleLabel = User.IsInRole("Admin") ? "Администратор"
+                               : User.IsInRole("Doctor") ? "Врач" : "Пациент";
+            }
+            <div class="nav-end">
+                @if (_isAuth)
+                {
+                    <div class="dropdown">
+                        <button class="nav-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar">@_initials</span>
+                            <span class="d-none d-sm-inline" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@_userName</span>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <div class="fw-bold" style="font-size:.85rem;color:var(--text);">@_userName</div>
+                                <div style="font-size:.75rem;color:var(--text-3);">@_roleLabel</div>
                             </li>
-                        }
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Specialties" asp-action="Index">
-                                    <i class="bi bi-tags me-1"></i>Специальности
-                                </a>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item text-danger w-100 text-start border-0">
+                                        <i class="bi bi-box-arrow-right"></i>Выйти
+                                    </button>
+                                </form>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Appointments" asp-action="All">
-                                    <i class="bi bi-clipboard2-pulse me-1"></i>Записи
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Statistics" asp-action="Index">
-                                    <i class="bi bi-bar-chart me-1"></i>Статистика
-                                </a>
-                            </li>
-                        }
-                    }
-                </ul>
-                <ul class="navbar-nav ms-auto">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle me-1"></i>@User.Identity.Name
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <form asp-controller="Account" asp-action="Logout" method="post">
-                                        <button type="submit" class="dropdown-item text-danger">
-                                            <i class="bi bi-box-arrow-right me-2"></i>Выйти
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Account" asp-action="Login">Войти</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Account" asp-action="Register">Регистрация</a>
-                        </li>
-                    }
-                </ul>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-sm">Войти</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-sm">Регистрация</a>
+                }
             </div>
         </div>
-    </nav>
+    </div>
+</nav>
 
-    <main class="py-4">
-        <div class="container">
-            @RenderBody()
+@if (TempData["ToastSuccess"] is string toastOk)
+{
+    <div class="position-fixed top-0 end-0 p-3" style="z-index:1100;">
+        <div class="toast show align-items-center border-0" role="alert" id="auto-toast"
+             style="background:white;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);min-width:280px;">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2" style="font-size:.875rem;font-weight:500;">
+                    <i class="bi bi-check-circle-fill" style="color:var(--success);font-size:1.1rem;"></i>
+                    @toastOk
+                </div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
         </div>
-    </main>
+    </div>
+}
 
-    <footer class="footer mt-auto py-3 bg-light border-top">
-        <div class="container text-center text-muted small">
-            &copy; @DateTime.Now.Year МедКлиника. Все права защищены.
-        </div>
-    </footer>
+<main>
+    <div class="page-wrap">
+        @RenderBody()
+    </div>
+</main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<footer class="site-footer">
+    <div class="footer-inner">
+        <span>&copy; @DateTime.Now.Year МедКлиника — Все права защищены</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+            <i class="bi bi-heart-pulse-fill" style="color:var(--primary);"></i>
+            Забота о вашем здоровье
+        </span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Auto-dismiss toast
+    const toastEl = document.getElementById('auto-toast');
+    if (toastEl) {
+        const t = new bootstrap.Toast(toastEl, { delay: 4000 });
+        t.show();
+    }
+
+    // Highlight active nav link
+    const path = location.pathname.toLowerCase();
+    document.querySelectorAll('.site-nav .nav-link').forEach(a => {
+        const href = (a.getAttribute('href') || '').toLowerCase();
+        if (!href || href === '#') return;
+        if (href === '/' ? path === '/' : path.startsWith(href)) {
+            a.classList.add('active');
+        }
+    });
+</script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

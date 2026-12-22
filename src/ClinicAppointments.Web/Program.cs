@@ -32,14 +32,21 @@ try
     var jwtKey = jwtSection["Key"] ?? "dev-key-at-least-32-characters-long!!";
     builder.Services.AddAuthentication(options =>
     {
-        options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+        // Cookie is the default for MVC pages; JWT Bearer is used by API controllers
+        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
     })
-    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, opt =>
+    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, opts =>
     {
-        opt.LoginPath = "/Account/Login";
-        opt.LogoutPath = "/Account/Logout";
-        opt.ExpireTimeSpan = TimeSpan.FromDays(7);
-        opt.SlidingExpiration = true;
+        opts.LoginPath = "/Account/Login";
+        opts.LogoutPath = "/Account/Logout";
+        opts.AccessDeniedPath = "/Account/AccessDenied";
+        opts.ExpireTimeSpan = TimeSpan.FromDays(7);
+        opts.SlidingExpiration = true;
+        opts.Cookie.Name = "clinic.auth";
+        opts.Cookie.HttpOnly = true;
+        opts.Cookie.SameSite = SameSiteMode.Lax;
     })
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opt =>
     {
@@ -56,7 +63,15 @@ try
         };
     });
 
-    builder.Services.AddAuthorization();
+    builder.Services.AddAuthorization(opts =>
+    {
+        opts.AddPolicy("AdminOnly", p => p
+            .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+            .RequireRole("Admin"));
+        opts.AddPolicy("Authenticated", p => p
+            .AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme)
+            .RequireAuthenticatedUser());
+    });
 
     builder.Services.AddRateLimiter(o =>
     {

@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using ClinicAppointments.Application.DTOs.Appointment;
 using ClinicAppointments.Application.Services;
 using ClinicAppointments.Web.ViewModels;
@@ -25,22 +24,18 @@ public sealed class AppointmentsController : Controller
         _slotService = slotService;
     }
 
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Patient")]
     public async Task<IActionResult> My()
     {
-        var patientId = GetCurrentUserId();
-        var appointments = await _appointmentService.GetMyAppointmentsAsync(patientId);
+        var appointments = await _appointmentService.GetAllAsync();
         return View(appointments);
     }
 
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Admin")]
     public async Task<IActionResult> All()
     {
         var appointments = await _appointmentService.GetAllAsync();
         return View(appointments);
     }
 
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Patient")]
     public async Task<IActionResult> Book(Guid doctorId)
     {
         try
@@ -57,7 +52,6 @@ public sealed class AppointmentsController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Patient")]
     public async Task<IActionResult> Book(Guid doctorId, BookViewModel vm)
     {
         if (!ModelState.IsValid)
@@ -70,8 +64,7 @@ public sealed class AppointmentsController : Controller
 
         try
         {
-            var patientId = GetCurrentUserId();
-            await _appointmentService.BookAsync(patientId, new BookAppointmentDto(vm.SlotId, null, vm.ReasonForVisit));
+            await _appointmentService.BookAsync(Guid.Empty, new BookAppointmentDto(vm.SlotId, null, vm.ReasonForVisit));
             TempData["Success"] = "Вы успешно записались на приём!";
             return RedirectToAction(nameof(My));
         }
@@ -86,13 +79,11 @@ public sealed class AppointmentsController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Patient")]
     public async Task<IActionResult> Cancel(Guid id, string? reason)
     {
         try
         {
-            var patientId = GetCurrentUserId();
-            await _appointmentService.CancelAsync(patientId, id, reason);
+            await _appointmentService.CancelAsync(Guid.Empty, id, reason);
             TempData["Success"] = "Запись отменена.";
         }
         catch (Exception ex)
@@ -103,7 +94,6 @@ public sealed class AppointmentsController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme, Roles = "Admin")]
     public async Task<IActionResult> SetStatus(Guid id, string status)
     {
         try
@@ -117,7 +107,4 @@ public sealed class AppointmentsController : Controller
         }
         return RedirectToAction(nameof(All));
     }
-
-    private Guid GetCurrentUserId() =>
-        Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
